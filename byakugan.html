@@ -15187,7 +15187,7 @@ async function loadAssignments(forceRefresh) {
       method:  'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body:    JSON.stringify((() => {
-        const s = _asnCustomFrom || pastStr(30);
+        const s = _asnCustomFrom || pastStr(120);   // look back far enough to catch courses that started months ago and are still running
         const e = _asnCustomTo   || futureStr(365);
         return {
           Startdate: s, StartDate: s, startDate: s,
