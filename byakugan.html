@@ -1691,6 +1691,26 @@ html[data-theme][data-theme] .fn-pads .fn-pad .fn-pad-search-input,html[data-the
 .al-perf{display:flex;align-items:center;margin:20px 0}
 .al-perf-dot{width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--border);flex-shrink:0}
 .al-perf-line{flex:1;height:0;border-top:2px dashed var(--border)}
+.al-th{position:relative;display:flex;flex-direction:column;gap:0;margin:2px 0 6px 6px}
+.al-th-row{position:relative;display:grid;grid-template-columns:22px 1fr;gap:12px;padding-bottom:14px}
+.al-th-row:last-child{padding-bottom:0}
+.al-th-row::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--border)}
+.al-th-row:last-child::before{display:none}
+.al-th-dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;border:2px solid var(--surf);box-shadow:0 0 0 1.5px currentColor;background:var(--surf);z-index:1}
+.al-th-row.alloc .al-th-dot{color:#15803D}.al-th-row.rem .al-th-dot{color:#DC2626}.al-th-row.other .al-th-dot{color:var(--muted)}
+html[data-mode="dark"] .al-th-row.alloc .al-th-dot{color:#4ADE80}html[data-mode="dark"] .al-th-row.rem .al-th-dot{color:#F87171}
+.al-th-card{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:10px 14px;min-width:0}
+.al-th-row.cur .al-th-card{border-color:#15803D;background:color-mix(in srgb,#15803D 7%,var(--surf))}
+.al-th-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.al-th-name{font-weight:700;font-size:13.5px;color:var(--text)}
+.al-th-act{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:50px}
+.al-th-row.alloc .al-th-act{background:rgba(21,128,61,.12);color:#15803D}.al-th-row.rem .al-th-act{background:rgba(220,38,38,.1);color:#DC2626}.al-th-row.other .al-th-act{background:var(--surf2);color:var(--muted)}
+html[data-mode="dark"] .al-th-row.alloc .al-th-act{color:#4ADE80}html[data-mode="dark"] .al-th-row.rem .al-th-act{color:#F87171}
+.al-th-cur{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:50px;background:#15803D;color:#fff}
+.al-th-when{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.al-th-by{font-size:12px;color:var(--sub);margin-top:5px}.al-th-by b{color:var(--text);font-weight:600}
+.al-th-rm{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.al-th-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:0 0 10px}.al-th-meta b{color:var(--text);font-weight:700}
 .al-sc-note{padding:12px 16px;background:var(--surf2,var(--surf));border:1px dashed var(--border);border-radius:10px;font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
 /* SC Card */
 .sc-card-wrap{margin-top:4px}
@@ -8280,6 +8300,16 @@ else boot();
       <div class="sc-card-wrap"><div class="sc-card" id="al-sc-card"></div></div>
     </div>
 
+    <!-- Trainer history section -->
+    <div id="al-th-section" style="display:none">
+      <div class="al-section-hdr">
+        <span class="al-section-icon" style="background:rgba(138,28,59,.09);color:var(--blue)">&#8644;</span>
+        <span class="al-section-lbl">TRAINER HISTORY</span>
+        <span class="al-pir-stats" id="al-th-stats"></span>
+      </div>
+      <div id="al-th-list"></div>
+    </div>
+
     <!-- Perforation divider -->
     <div id="al-divider" class="al-perf" style="display:none">
       <div class="al-perf-dot"></div>
@@ -9281,6 +9311,7 @@ const API_KEYS = {
   empProfile:236,                 // Employee HR profile by emp_code — POST {emp_code}
   empDirectory:287,               // Full employee directory, all staff (empty body — returns all)
   unallocated:190,                // Unallocated Assignments feed (POST {}) — apikey 190
+  trainerHistory:546,             // Assignment Finder: trainer allocation / removal audit trail — POST {AssignmentId}
 };
 
 function kpiUrl(apikey) { return `${API_BASE}?apikey=${apikey}&${API_TOKEN}`; }
@@ -20578,6 +20609,7 @@ const API_REGISTRY = [
   { g:'Finder', k:'162', n:'Student Card (by SCID)', d:'Assignment Finder: SC details for a given SC ID', j:'{ "SCID": "<sc id>" }' },
   { g:'Finder', k:'173', n:'Assignment → SCID',    d:'Assignment Finder: resolves an Assignment ID to its SC ID (currently sends lowercase assignmentid — under investigation for Asn 217878)', j:'{ "assignmentid": "<assignment id>" }' },
   { g:'Finder', k:'113', n:'PIR Records',          d:'Assignment Finder: PIRs fetched per trainer email, filtered client-side by Assignment ID', j:'{ "TrainerEmail": "<trainer email>" }' },
+  { g:'Finder', k:'546', n:'Trainer History (by Assignment)', d:'Assignment Finder: every trainer allocation and removal for an assignment (TOT Audit) — who, when, by whom, and why', j:'{ "AssignmentId": "<asn id>" }' },
   { g:'Finder', k:'244', n:'Assignment Feedback',  d:'Assignment Finder: student feedback (rating MCQ + text) per assignment', j:'{ "TrainerEmail": "<email>",\n  "AssignmentId": "<asn id>",\n  "SCID": "<sc id>" }' },
   { g:'Finder', k:'—',  n:'GetStudentCardData',    d:'Assignment Finder: rich SC data (endpoint: /Kites/Operator/GetStudentCardData) — note SCId casing + Number type', j:'{ "token": { "accessToken": "…",\n  "deviceToken": "…" },\n  "SCId": <number> }' },
 
@@ -22176,6 +22208,71 @@ function alRenderPIRs(pirs, asnId) {
 // ── Feedback renderer — groups questions by FeedBackDate (a single
 // feedback submission usually contains 2 rows: the rating MCQ + the text
 // answer, sharing the same timestamp), shows answered ones, newest first ──
+// ── Trainer history (apikey 546, POST { AssignmentId }) — full allocation / removal audit for one assignment ──
+const AL_TH_API = kpiUrl(API_KEYS.trainerHistory);
+async function _alFetchTrainerHistory(asnId) {
+  if (!asnId) return { rows: [], ok: false };
+  try {
+    const res = await _fetchWithTimeout(AL_TH_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ AssignmentId: String(asnId) })
+    }, 12000);
+    const json = await res.json();
+    if (json.statuscode !== 200) return { rows: [], ok: false };
+    if (!json.content) return { rows: [], ok: true };
+    const arr = typeof json.content === 'string' ? JSON.parse(json.content) : json.content;
+    const rows = (Array.isArray(arr) ? arr : [arr]).filter(Boolean);
+    return { rows, ok: true };
+  } catch (e) { return { rows: [], ok: false }; }
+}
+
+function alRenderTrainerHistory(res, asnId) {
+  const section = document.getElementById('al-th-section');
+  const list = document.getElementById('al-th-list');
+  const stats = document.getElementById('al-th-stats');
+  if (!section || !list) return;
+  section.style.display = 'block';
+  const rows = (res && res.rows || []).slice().sort((a, b) => new Date(_cf(a,'ActionDateTime') || 0) - new Date(_cf(b,'ActionDateTime') || 0));
+  if (!rows.length) {
+    stats.innerHTML = '';
+    list.innerHTML = '<div class="al-sc-note">' + (res && res.ok === false ? 'Trainer history could not be loaded for Assignment #' + esc(asnId) : 'No trainer allocation history on file for Assignment #' + esc(asnId)) + '</div>';
+    return;
+  }
+  const act = r => String(_cf(r,'Action') || '').toLowerCase();
+  // current trainer = the most recent "Allocated" for a trainer who has no later "Removed"
+  const holders = new Map();
+  rows.forEach(r => { const id = String(_cf(r,'TrainerId') ?? _cf(r,'TrainerName')); if (act(r).startsWith('alloc')) holders.set(id, r); else if (act(r).startsWith('remov')) holders.delete(id); });
+  const curRows = new Set(holders.values());
+  const nAlloc = rows.filter(r => act(r).startsWith('alloc')).length, nRem = rows.filter(r => act(r).startsWith('remov')).length;
+  const names = [...curRows].map(r => _cf(r,'TrainerName')).filter(Boolean);
+  stats.innerHTML = '<span style="color:var(--blue)">' + rows.length + ' events</span><span style="color:#15803D">' + nAlloc + ' allocated</span><span style="color:#DC2626">' + nRem + ' removed</span>';
+
+  const fmtDT = v => { if (!v) return '—'; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) + ', ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }); };
+  const fmtD = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }); };
+  const first = rows[0];
+  const sD = _cf(first,'TOT_StartDate'), eD = _cf(first,'TOT_EndDate'), nS = _cf(first,'TOT_Sessions');
+  const meta = '<div class="al-th-meta">' +
+    '<span>Current trainer: <b>' + esc(names.length ? names.join(', ') : 'None assigned') + '</b></span>' +
+    (sD ? '<span>Dates: <b>' + esc(fmtD(sD)) + (eD && fmtD(eD) !== fmtD(sD) ? ' – ' + esc(fmtD(eD)) : '') + '</b></span>' : '') +
+    (nS != null ? '<span>Sessions: <b>' + esc(nS) + '</b></span>' : '') + '</div>';
+
+  const ev = rows.slice().reverse();   // newest first
+  list.innerHTML = meta + '<div class="al-th">' + ev.map(r => {
+    const a = act(r), cls = a.startsWith('alloc') ? 'alloc' : a.startsWith('remov') ? 'rem' : 'other';
+    const icon = cls === 'alloc' ? '+' : cls === 'rem' ? '−' : '•';
+    const role = _cf(r,'TrainerRole'), prev = _cf(r,'PreviousTrainerName'), by = _cf(r,'DoneBy'), byType = _cf(r,'DoneByType'), rm = _cf(r,'Remarks');
+    return '<div class="al-th-row ' + cls + (curRows.has(r) ? ' cur' : '') + '"><span class="al-th-dot">' + icon + '</span><div class="al-th-card">' +
+      '<div class="al-th-top"><span class="al-th-name">' + esc(_cf(r,'TrainerName') || '—') + '</span>' +
+      '<span class="al-th-act">' + esc(_cf(r,'Action') || 'Event') + '</span>' +
+      (role && String(role).toLowerCase() !== 'trainer' ? '<span class="al-th-act" style="background:var(--surf2);color:var(--muted)">' + esc(role) + '</span>' : '') +
+      (curRows.has(r) ? '<span class="al-th-cur">Current</span>' : '') +
+      '<span class="al-th-when">' + esc(fmtDT(_cf(r,'ActionDateTime'))) + '</span></div>' +
+      (by || prev ? '<div class="al-th-by">' + (by ? 'By <b>' + esc(by) + '</b>' + (byType && byType !== by ? ' · ' + esc(byType) : '') : '') + (prev ? (by ? ' · ' : '') + 'Replaced <b>' + esc(prev) + '</b>' : '') + '</div>' : '') +
+      (rm ? '<div class="al-th-rm">' + esc(rm) + '</div>' : '') + '</div></div>';
+  }).join('') + '</div>';
+}
+
 function alRenderFeedback(feedback, asnId) {
   const section = document.getElementById('al-fb-section');
   const list    = document.getElementById('al-fb-list');
@@ -22271,6 +22368,9 @@ async function alSearch() {
   document.getElementById('al-divider').style.display = 'none';
   document.getElementById('al-fb-section').style.display = 'none';
   document.getElementById('al-fb-divider').style.display = 'none';
+  document.getElementById('al-th-section').style.display = 'none';
+  let _thStarted = null;
+  const startTH = id => { if (!id || _thStarted === String(id)) return; _thStarted = String(id); _alFetchTrainerHistory(id).then(r => { if (_thStarted === String(id) && document.getElementById('al-search')?.value.trim()) alRenderTrainerHistory(r, id); }); };
   results.innerHTML = '<div class="ug-loading">Looking up ' + (mode === 'scid' ? 'SC' : 'Asn') + ' #' + esc(q) + '…</div>';
   btn.textContent = 'Searching…'; btn.disabled = true;
   document.getElementById('al-clear-btn').style.display = 'inline-flex';
@@ -22292,6 +22392,7 @@ async function alSearch() {
       scList = sc162.status === 'fulfilled' ? sc162.value : null;
       scData = scSCD.status === 'fulfilled' ? scSCD.value : null;
       if (scList) asnId = String(scList[0].AssignmentId || '');
+      startTH(asnId);
 
       results.innerHTML = '';
       if (scList || scData) {
@@ -22331,6 +22432,7 @@ async function alSearch() {
       // ASN ID PATH — resolve SCID via API 111, then fetch SC + PIRs
       // ════════════════════════════════════
       asnId = q;
+      startTH(asnId);
       results.innerHTML = '<div class="ug-loading">Resolving SC ID for Assignment #' + esc(q) + '…</div>';
 
       const resolved = await _alResolveSCID(asnId);
@@ -22392,6 +22494,7 @@ function alClear() {
   document.getElementById('al-divider').style.display = 'none';
   document.getElementById('al-fb-section').style.display = 'none';
   document.getElementById('al-fb-divider').style.display = 'none';
+  var _th = document.getElementById('al-th-section'); if (_th) _th.style.display = 'none';
   document.getElementById('al-results').innerHTML = '<div class="ug-empty"><div class="ug-empty-icon"></div><div class="ug-empty-title">Enter an Assignment ID or SC ID to get started</div><div class="ug-empty-sub">Fetches Student Card details + PIR records for a complete assignment view</div></div>';
 }
 
